@@ -5,15 +5,15 @@
 #
 # Copyright (c) 2021-present Kaleidos INC
 
-import uuid
 import threading
 
 from django.conf import settings
+from taiga.projects.services.invitations import generate_invitation_token
 
 import factory
 
 
-class Factory(factory.DjangoModelFactory):
+class Factory(factory.django.DjangoModelFactory):
     class Meta:
         strategy = factory.CREATE_STRATEGY
         model = None
@@ -40,9 +40,12 @@ class ProjectTemplateFactory(Factory):
     description = factory.Sequence(lambda n: "Description {}".format(n))
 
     us_statuses = []
+    us_duedates = []
     points = []
     task_statuses = []
+    task_duedates = []
     issue_statuses = []
+    issue_duedates = []
     epic_statuses = []
     issue_types = []
     priorities = []
@@ -92,7 +95,11 @@ class MembershipFactory(Factory):
         model = "projects.Membership"
         strategy = factory.CREATE_STRATEGY
 
-    token = factory.LazyAttribute(lambda obj: str(uuid.uuid1()))
+    class Params:
+        invitation = factory.LazyFunction(generate_invitation_token)
+
+    token = factory.LazyAttribute(lambda membership: membership.invitation[0])
+    token_expires_at = factory.LazyAttribute(lambda membership: membership.invitation[1])
     project = factory.SubFactory("tests.factories.ProjectFactory")
     role = factory.SubFactory("tests.factories.RoleFactory")
     user = factory.SubFactory("tests.factories.UserFactory")

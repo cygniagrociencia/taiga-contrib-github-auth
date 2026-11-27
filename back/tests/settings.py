@@ -5,7 +5,12 @@
 #
 # Copyright (c) 2021-present Kaleidos INC
 
-from settings.testing import *
+from os import getenv
+
+from settings.common import *
+
+DATABASES["default"]["PORT"] = getenv("POSTGRES_PORT", "5432")
+ENABLE_TELEMETRY = False
 
 SKIP_SOUTH_TESTS = True
 SOUTH_TESTS_MIGRATE = False
